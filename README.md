@@ -40,7 +40,16 @@ dashboard.
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (Home Assistant 2026.11 and newer, recommended)
+
+[![Open in your Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=richteel&repository=ha-trendnet-pdu&category=integration)
+
+1. Go to **Settings → Marketplace** and select **Add from link** (upper right).
+2. Enter `richteel/ha-trendnet-pdu`, then select **Add**. The first time, Home
+   Assistant asks you to connect GitHub with a device code.
+3. Open **TRENDnet PDU**, select **Install**, and restart if asked.
+
+### HACS (Home Assistant before 2026.11)
 
 1. In HACS, open the menu → **Custom repositories**.
 2. Add `https://github.com/richteel/ha-trendnet-pdu` with type **Integration**.
