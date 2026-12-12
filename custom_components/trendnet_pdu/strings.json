@@ -1,0 +1,119 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a TRENDnet PDU",
+        "description": "Enter the address and admin login of the PDU's local web interface.",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or host name of the PDU, for example 192.168.10.80.",
+          "username": "The web interface's administrator username (default: admin).",
+          "password": "The web interface's administrator password."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to the PDU again",
+        "description": "The PDU at {host} rejected the stored login. Enter the current username and password.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure the PDU",
+        "description": "Change the PDU's address or login.",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the PDU. Check the address and that the web interface opens in a browser.",
+      "invalid_auth": "The PDU rejected the username or password.",
+      "unknown": "Unexpected error. See the Home Assistant log for details."
+    },
+    "abort": {
+      "already_configured": "This PDU is already set up.",
+      "reauth_successful": "Login updated.",
+      "reconfigure_successful": "PDU updated.",
+      "wrong_device": "That address belongs to a different PDU (serial number does not match)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TRENDnet PDU options",
+        "data": {
+          "scan_interval": "Poll interval"
+        },
+        "data_description": {
+          "scan_interval": "How often to read the PDU, in seconds."
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "outlet": {
+        "name": "Outlet {outlet}"
+      }
+    },
+    "button": {
+      "outlet_reboot": {
+        "name": "Outlet {outlet} power cycle"
+      },
+      "reboot_all": {
+        "name": "Power cycle all outlets"
+      }
+    },
+    "sensor": {
+      "total_power": {
+        "name": "Total power"
+      },
+      "total_current": {
+        "name": "Total current"
+      },
+      "input_voltage": {
+        "name": "Input voltage"
+      },
+      "frequency": {
+        "name": "Frequency"
+      },
+      "available_power": {
+        "name": "Available power"
+      },
+      "max_power": {
+        "name": "Maximum power"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "outlet_power": {
+        "name": "Outlet {outlet} power"
+      },
+      "outlet_voltage": {
+        "name": "Outlet {outlet} voltage"
+      },
+      "outlet_current": {
+        "name": "Outlet {outlet} current"
+      },
+      "outlet_name": {
+        "name": "Outlet {outlet} name"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "The PDU did not accept the command: {error}"
+    }
+  }
+}

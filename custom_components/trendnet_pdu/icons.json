@@ -1,0 +1,34 @@
+{
+  "entity": {
+    "switch": {
+      "outlet": {
+        "default": "mdi:power-socket-us",
+        "state": {
+          "off": "mdi:power-socket-us-off"
+        }
+      }
+    },
+    "button": {
+      "outlet_reboot": {
+        "default": "mdi:restart"
+      },
+      "reboot_all": {
+        "default": "mdi:restart-alert"
+      }
+    },
+    "sensor": {
+      "outlet_name": {
+        "default": "mdi:label-outline"
+      },
+      "uptime": {
+        "default": "mdi:timer-outline"
+      },
+      "available_power": {
+        "default": "mdi:flash-outline"
+      },
+      "max_power": {
+        "default": "mdi:flash-alert-outline"
+      }
+    }
+  }
+}

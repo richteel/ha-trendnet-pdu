@@ -1,0 +1,123 @@
+# TRENDnet PDU for Home Assistant
+
+A Home Assistant integration for the **TRENDnet TPI-06** 6-outlet networked
+rackmount PDU. It talks to the PDU's **local web API**, so it needs no
+TRENDnet Hive cloud subscription and no internet access.
+
+> **Unofficial.** TRENDnet does not publish this API. The integration uses the
+> same calls as the PDU's own web interface. A firmware update could change
+> them. Tested on firmware **1.1.0.27**.
+
+## What you get
+
+One device per PDU with:
+
+| Entity | Example entity ID | Notes |
+|---|---|---|
+| Outlet switches (×6) | `switch.tpi_06_outlet_1` | Turns the outlet's relay on/off. On firmware that reports it, the `powered` attribute shows whether the outlet is actually live (1.1.0.27 does not). |
+| Outlet power (×6) | `sensor.tpi_06_outlet_1_power` | W |
+| Outlet voltage (×6) | `sensor.tpi_06_outlet_1_voltage` | V |
+| Outlet current (×6) | `sensor.tpi_06_outlet_1_current` | A |
+| Outlet name (×6) | `sensor.tpi_06_outlet_1_name` | The name set on the PDU, for example "Genesis" |
+| Outlet power cycle (×6) | `button.tpi_06_outlet_1_power_cycle` | Same as the web interface's Reboot button |
+| Total power | `sensor.tpi_06_total_power` | W |
+| Total current | `sensor.tpi_06_total_current` | A |
+| Input voltage | `sensor.tpi_06_input_voltage` | V |
+| Frequency | `sensor.tpi_06_frequency` | Hz |
+| Temperature, available power | | Diagnostic |
+| Maximum power, uptime, power cycle all outlets | | Disabled by default |
+
+### Entities are named by outlet number, not outlet name
+
+Every entity is named and identified by its **outlet number** (`outlet_1` to
+`outlet_6`). The names stored on the PDU are only shown as the values of the
+`Outlet N name` sensors. If you rename an outlet on the PDU, no entity ID,
+display name, automation or dashboard changes.
+
+If you want friendlier names in Home Assistant, rename the entities in Home
+Assistant itself. Or show the `Outlet N name` sensor next to the switch on a
+dashboard.
+
+## Installation
+
+### HACS (recommended)
+
+1. In HACS, open the menu → **Custom repositories**.
+2. Add `https://github.com/richteel/ha-trendnet-pdu` with type **Integration**.
+3. Install **TRENDnet PDU**, then restart Home Assistant.
+
+### Manual
+
+Copy `custom_components/trendnet_pdu` into your Home Assistant
+`config/custom_components/` folder and restart.
+
+## Setup
+
+**Settings → Devices & services → Add integration → TRENDnet PDU**, then enter:
+
+- **Host**: the PDU's IP address, for example `192.168.10.80`. Give the PDU a
+  DHCP reservation or a static IP. If the address changes, use **Reconfigure**
+  on the integration.
+- **Username / password**: the web interface's admin login.
+
+Options: **Poll interval** (default 15 s).
+
+The device is named after the PDU's *System Name* when you add it. Renaming
+the PDU later does not rename the device in Home Assistant.
+
+## Energy dashboard
+
+The PDU reports instantaneous power, not accumulated energy. To track kWh,
+create an **Integral** helper (Settings → Devices & services → Helpers →
+Integral, method *Left*, metric prefix *k*, time unit *hours*) for each
+`… power` sensor you care about. Then add the helper to the Energy dashboard.
+
+## Notes and caveats
+
+- Turning an outlet off cuts power to whatever is plugged into it. Consider
+  requiring confirmation on dashboard cards (`tap_action` → `confirmation`) for
+  outlets that feed servers.
+- The PDU's own power-on/off delay (Outlet → Settings) still applies to
+  commands from Home Assistant.
+- All communication is plain HTTP on the local network, the same as the web
+  interface with HTTPS disabled.
+- The integration logs in with the web interface's account. The PDU is a small
+  device, so keep the poll interval reasonable. If you find that using the web
+  interface logs the integration out (or the reverse), please open an issue.
+  The integration logs in again automatically when its session is rejected.
+
+## Checking a PDU without Home Assistant
+
+`scripts/probe.py` uses only the Python standard library. It logs in and prints
+what the integration would read. It is read-only unless you pass `--toggle`.
+
+```
+python scripts/probe.py 192.168.10.80
+python scripts/probe.py 192.168.10.80 --save probe-output.json
+```
+
+If the integration misbehaves on your firmware, please open an issue with the
+probe output. Remove the serial number and MAC first.
+
+## Development
+
+```
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check .
+pytest
+```
+
+`tests/` runs the API client against a fake PDU (`tests/fake_pdu.py`) built
+from the response formats used by the PDU's web interface.
+
+`tests_ha/` loads the whole integration into a test Home Assistant instance
+against the same fake PDU. These tests need Linux (or WSL):
+
+```
+pip install -r requirements-test-ha.txt
+pytest tests_ha
+```
+
+## License
+
+MIT
