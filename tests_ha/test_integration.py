@@ -80,9 +80,11 @@ async def test_entities_use_outlet_numbers(hass: HomeAssistant, fake_pdu) -> Non
         assert float(hass.states.get("sensor.tpi_06_total_current").state) == 2.1
         assert float(hass.states.get("sensor.tpi_06_input_voltage").state) == 110.0
         assert float(hass.states.get("sensor.tpi_06_frequency").state) == 60.0
+        # The PDU reports 94.8 ℉. The test instance uses metric units, so Home
+        # Assistant converts it; this proves the °F unit was recognised.
         temperature = hass.states.get("sensor.tpi_06_temperature")
-        assert float(temperature.state) == 94.8
-        assert temperature.attributes["unit_of_measurement"] == "°F"
+        assert round(float(temperature.state), 1) == 34.9
+        assert temperature.attributes["unit_of_measurement"] == "°C"
         assert hass.states.get("button.tpi_06_outlet_1_power_cycle") is not None
 
         registry = er.async_get(hass)
