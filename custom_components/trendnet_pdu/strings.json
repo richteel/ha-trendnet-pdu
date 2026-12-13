@@ -108,6 +108,12 @@
       },
       "outlet_name": {
         "name": "Outlet {outlet} name"
+      },
+      "total_energy": {
+        "name": "Total energy"
+      },
+      "outlet_energy": {
+        "name": "Outlet {outlet} energy"
       }
     }
   },

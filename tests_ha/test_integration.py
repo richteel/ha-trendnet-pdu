@@ -6,10 +6,11 @@ from unittest.mock import patch
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, mock_restore_cache_with_extra_data
 
 from custom_components.trendnet_pdu import api
 from custom_components.trendnet_pdu.const import DOMAIN
@@ -141,3 +142,43 @@ async def test_wrong_password_starts_reauth(hass: HomeAssistant, fake_pdu) -> No
     assert entry.state is config_entries.ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert [f["context"]["source"] for f in flows] == ["reauth"]
+
+
+async def test_energy_sensors_accumulate(hass: HomeAssistant, fake_pdu) -> None:
+    clock = [1000.0]
+    with (
+        _patch_port(fake_pdu),
+        patch("custom_components.trendnet_pdu.sensor.monotonic", lambda: clock[0]),
+    ):
+        entry = await _setup(hass, fake_pdu)
+        state = hass.states.get("sensor.tpi_06_outlet_1_energy")
+        assert float(state.state) == 0.0
+        assert state.attributes["device_class"] == "energy"
+        assert state.attributes["state_class"] == "total_increasing"
+        assert state.attributes["unit_of_measurement"] == "kWh"
+        assert hass.states.get("sensor.tpi_06_outlet_1_energy").name == "TPI-06 Outlet 1 energy"
+
+        clock[0] += 36.0
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+
+    # Outlet 1 draws 65 W in the fake PDU: 65 W x 36 s = 0.00065 kWh.
+    assert float(hass.states.get("sensor.tpi_06_outlet_1_energy").state) == pytest.approx(0.00065)
+    assert float(hass.states.get("sensor.tpi_06_outlet_3_energy").state) == 0.0
+    # Total power is 138.8 W: 138.8 W x 36 s = 0.001388 kWh.
+    assert float(hass.states.get("sensor.tpi_06_total_energy").state) == pytest.approx(0.001388)
+
+
+async def test_energy_total_survives_restart(hass: HomeAssistant, fake_pdu) -> None:
+    mock_restore_cache_with_extra_data(
+        hass,
+        [
+            (
+                State("sensor.tpi_06_outlet_2_energy", "12.5"),
+                {"native_value": 12.5, "native_unit_of_measurement": "kWh"},
+            )
+        ],
+    )
+    with _patch_port(fake_pdu):
+        await _setup(hass, fake_pdu)
+    assert float(hass.states.get("sensor.tpi_06_outlet_2_energy").state) == 12.5

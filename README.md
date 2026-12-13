@@ -25,9 +25,11 @@ One device per PDU with:
 | Outlet power (×6) | `sensor.tpi_06_outlet_1_power` | W |
 | Outlet voltage (×6) | `sensor.tpi_06_outlet_1_voltage` | V |
 | Outlet current (×6) | `sensor.tpi_06_outlet_1_current` | A |
+| Outlet energy (×6) | `sensor.tpi_06_outlet_1_energy` | kWh, for the Energy dashboard (see below) |
 | Outlet name (×6) | `sensor.tpi_06_outlet_1_name` | The name set on the PDU, for example "Genesis" |
 | Outlet power cycle (×6) | `button.tpi_06_outlet_1_power_cycle` | Same as the web interface's Reboot button |
 | Total power | `sensor.tpi_06_total_power` | W |
+| Total energy | `sensor.tpi_06_total_energy` | kWh |
 | Total current | `sensor.tpi_06_total_current` | A |
 | Input voltage | `sensor.tpi_06_input_voltage` | V |
 | Frequency | `sensor.tpi_06_frequency` | Hz |
@@ -116,10 +118,27 @@ power-cycle button entity and keep the switch out of voice assistants.
 
 ## Energy dashboard
 
-The PDU reports instantaneous power, not accumulated energy. To track kWh,
-create an **Integral** helper (Settings → Devices & services → Helpers →
-Integral, method *Left*, metric prefix *k*, time unit *hours*) for each
-`… power` sensor you care about. Then add the helper to the Energy dashboard.
+The PDU reports only instantaneous power, so the integration adds up the power
+readings itself into **energy sensors** in kWh: one per outlet
+(`Outlet N energy`) and one for the whole PDU (`Total energy`). They are ready
+for the Energy dashboard with no helpers:
+
+1. Settings → Dashboards → **Energy** → *Individual devices* → **Add device**.
+2. Pick the `Outlet N energy` sensors you want to track.
+
+Notes:
+
+- Energy is counted from when the sensors are first created (upgrading does
+  not fill in past history). The running total is kept across restarts.
+- Time while Home Assistant is stopped or the PDU is unreachable is not
+  counted, so totals can read slightly low, never high.
+- Add **either** the outlet sensors **or** `Total energy` as individual
+  devices, not both, or the same energy is counted twice. Alternatively, add
+  `Total energy` and set it as the *upstream device* of each outlet.
+- The PDU is not your utility meter, so do not add these under *Electricity
+  grid*.
+- Accuracy depends on the PDU's power readings and the poll interval (15 s by
+  default). Short spikes between polls are not seen.
 
 ## Notes and caveats
 
