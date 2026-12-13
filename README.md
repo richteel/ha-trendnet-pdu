@@ -4,6 +4,7 @@
 [![Validate](https://github.com/richteel/ha-trendnet-pdu/actions/workflows/validate.yml/badge.svg)](https://github.com/richteel/ha-trendnet-pdu/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/github/license/richteel/ha-trendnet-pdu)](LICENSE)
 [![Home Assistant 2025.3+](https://img.shields.io/badge/Home%20Assistant-2025.3%2B-41BDF5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![Community forum](https://img.shields.io/badge/Community-forum-41BDF5?logo=discourse&logoColor=white)](https://community.home-assistant.io/t/trendnet-tpi-06-networked-pdu-local-control-no-hive-cloud-needed/1039472)
 
 A Home Assistant integration for the **TRENDnet TPI-06** 6-outlet networked
 rackmount PDU. It talks to the PDU's **local web API**, so it needs no
@@ -146,6 +147,13 @@ python scripts/probe.py 192.168.10.80 --save probe-output.json
 
 If the integration misbehaves on your firmware, please open an issue with the
 probe output. Remove the serial number and MAC first.
+
+## Support and discussion
+
+- **Questions, ideas, and sharing your setup:** the
+  [Home Assistant Community forum thread](https://community.home-assistant.io/t/trendnet-tpi-06-networked-pdu-local-control-no-hive-cloud-needed/1039472).
+- **Bugs and firmware compatibility reports:**
+  [GitHub issues](https://github.com/richteel/ha-trendnet-pdu/issues).
 
 ## Development
 
