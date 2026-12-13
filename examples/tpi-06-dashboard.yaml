@@ -1,0 +1,467 @@
+# TRENDnet TPI-06 dashboard (built-in cards only)
+#
+# Paste into: Settings > Dashboards > Add dashboard > New dashboard from
+# scratch > open it > pencil > three-dot menu > Raw configuration editor.
+#
+# Outlet 1 is read-only (it feeds the Home Assistant host): no toggle and no
+# power-cycle button. Outlets 2 and 5 ask for confirmation before switching.
+# Every power-cycle button asks for confirmation.
+#
+# Entity ids assume the device "TPI-06" in area "Office" (switch.office_tpi_06_outlet_1 ...).
+# If yours differ, find-and-replace "office_tpi_06" with your prefix.
+title: PDU
+views:
+- title: TPI-06
+  path: tpi-06
+  icon: mdi:power-socket-us
+  type: sections
+  max_columns: 4
+  badges:
+  - type: entity
+    entity: sensor.office_tpi_06_total_power
+    show_name: true
+    name: Total
+  - type: entity
+    entity: sensor.office_tpi_06_total_current
+    show_name: true
+    name: Current
+  - type: entity
+    entity: sensor.office_tpi_06_input_voltage
+    show_name: true
+    name: Input
+  - type: entity
+    entity: sensor.office_tpi_06_frequency
+    show_name: true
+    name: Frequency
+  - type: entity
+    entity: sensor.office_tpi_06_temperature
+    show_name: true
+    name: Temperature
+  sections:
+  - type: grid
+    column_span: 2
+    cards:
+    - type: heading
+      heading: Overview
+      icon: mdi:flash
+    - type: gauge
+      entity: sensor.office_tpi_06_total_power
+      name: Load
+      min: 0
+      max: 1440
+      severity:
+        green: 0
+        yellow: 864
+        red: 1152
+      grid_options:
+        columns: 6
+        rows: 3
+    - type: tile
+      entity: sensor.office_tpi_06_available_power
+      name: Headroom
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.office_tpi_06_total_current
+      name: Total current
+      grid_options:
+        columns: 6
+    - type: history-graph
+      title: Total power, last 24 h
+      hours_to_show: 24
+      entities:
+      - entity: sensor.office_tpi_06_total_power
+        name: Total
+      grid_options:
+        columns: full
+  - type: grid
+    cards:
+    - type: heading
+      heading: Outlet 1
+      heading_style: title
+      icon: mdi:power-socket-us
+      badges:
+      - type: entity
+        entity: sensor.office_tpi_06_outlet_1_name
+        show_state: true
+        show_icon: false
+    - type: tile
+      entity: switch.office_tpi_06_outlet_1
+      name: Power (locked)
+      vertical: false
+      tap_action:
+        action: none
+      icon_tap_action:
+        action: none
+      hold_action:
+        action: none
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_1_power
+      name: Power draw
+      features_position: bottom
+      features:
+      - type: trend-graph
+        hours_to_show: 24
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_1_voltage
+      name: Voltage
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_1_current
+      name: Current
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: heading
+      heading: Outlet 2
+      heading_style: title
+      icon: mdi:power-socket-us
+      badges:
+      - type: entity
+        entity: sensor.office_tpi_06_outlet_2_name
+        show_state: true
+        show_icon: false
+    - type: tile
+      entity: switch.office_tpi_06_outlet_2
+      name: Power
+      vertical: false
+      tap_action:
+        action: toggle
+        confirmation: &id001
+          text: Toggle outlet 2? This switches the power of the machine plugged into it.
+      icon_tap_action:
+        action: toggle
+        confirmation: *id001
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_2_power
+      name: Power draw
+      features_position: bottom
+      features:
+      - type: trend-graph
+        hours_to_show: 24
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_2_voltage
+      name: Voltage
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_2_current
+      name: Current
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: button.office_tpi_06_outlet_2_power_cycle
+      name: Power cycle
+      hide_state: true
+      icon: mdi:restart
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: &id002
+          entity_id: button.office_tpi_06_outlet_2_power_cycle
+        confirmation: &id003
+          text: Power-cycle outlet 2? The machine on it loses power briefly.
+      icon_tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: *id002
+        confirmation: *id003
+      hold_action:
+        action: more-info
+  - type: grid
+    cards:
+    - type: heading
+      heading: Outlet 3
+      heading_style: title
+      icon: mdi:power-socket-us
+      badges:
+      - type: entity
+        entity: sensor.office_tpi_06_outlet_3_name
+        show_state: true
+        show_icon: false
+    - type: tile
+      entity: switch.office_tpi_06_outlet_3
+      name: Power
+      vertical: false
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_3_power
+      name: Power draw
+      features_position: bottom
+      features:
+      - type: trend-graph
+        hours_to_show: 24
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_3_voltage
+      name: Voltage
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_3_current
+      name: Current
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: button.office_tpi_06_outlet_3_power_cycle
+      name: Power cycle
+      hide_state: true
+      icon: mdi:restart
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: &id004
+          entity_id: button.office_tpi_06_outlet_3_power_cycle
+        confirmation: &id005
+          text: Power-cycle outlet 3? The machine on it loses power briefly.
+      icon_tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: *id004
+        confirmation: *id005
+      hold_action:
+        action: more-info
+  - type: grid
+    cards:
+    - type: heading
+      heading: Outlet 4
+      heading_style: title
+      icon: mdi:power-socket-us
+      badges:
+      - type: entity
+        entity: sensor.office_tpi_06_outlet_4_name
+        show_state: true
+        show_icon: false
+    - type: tile
+      entity: switch.office_tpi_06_outlet_4
+      name: Power
+      vertical: false
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_4_power
+      name: Power draw
+      features_position: bottom
+      features:
+      - type: trend-graph
+        hours_to_show: 24
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_4_voltage
+      name: Voltage
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_4_current
+      name: Current
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: button.office_tpi_06_outlet_4_power_cycle
+      name: Power cycle
+      hide_state: true
+      icon: mdi:restart
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: &id006
+          entity_id: button.office_tpi_06_outlet_4_power_cycle
+        confirmation: &id007
+          text: Power-cycle outlet 4? The machine on it loses power briefly.
+      icon_tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: *id006
+        confirmation: *id007
+      hold_action:
+        action: more-info
+  - type: grid
+    cards:
+    - type: heading
+      heading: Outlet 5
+      heading_style: title
+      icon: mdi:power-socket-us
+      badges:
+      - type: entity
+        entity: sensor.office_tpi_06_outlet_5_name
+        show_state: true
+        show_icon: false
+    - type: tile
+      entity: switch.office_tpi_06_outlet_5
+      name: Power
+      vertical: false
+      tap_action:
+        action: toggle
+        confirmation: &id008
+          text: Toggle outlet 5? This switches the power of the machine plugged into it.
+      icon_tap_action:
+        action: toggle
+        confirmation: *id008
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_5_power
+      name: Power draw
+      features_position: bottom
+      features:
+      - type: trend-graph
+        hours_to_show: 24
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_5_voltage
+      name: Voltage
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_5_current
+      name: Current
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: button.office_tpi_06_outlet_5_power_cycle
+      name: Power cycle
+      hide_state: true
+      icon: mdi:restart
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: &id009
+          entity_id: button.office_tpi_06_outlet_5_power_cycle
+        confirmation: &id010
+          text: Power-cycle outlet 5? The machine on it loses power briefly.
+      icon_tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: *id009
+        confirmation: *id010
+      hold_action:
+        action: more-info
+  - type: grid
+    cards:
+    - type: heading
+      heading: Outlet 6
+      heading_style: title
+      icon: mdi:power-socket-us
+      badges:
+      - type: entity
+        entity: sensor.office_tpi_06_outlet_6_name
+        show_state: true
+        show_icon: false
+    - type: tile
+      entity: switch.office_tpi_06_outlet_6
+      name: Power
+      vertical: false
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      hold_action:
+        action: more-info
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_6_power
+      name: Power draw
+      features_position: bottom
+      features:
+      - type: trend-graph
+        hours_to_show: 24
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_6_voltage
+      name: Voltage
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.office_tpi_06_outlet_6_current
+      name: Current
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: button.office_tpi_06_outlet_6_power_cycle
+      name: Power cycle
+      hide_state: true
+      icon: mdi:restart
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: &id011
+          entity_id: button.office_tpi_06_outlet_6_power_cycle
+        confirmation: &id012
+          text: Power-cycle outlet 6? The machine on it loses power briefly.
+      icon_tap_action:
+        action: perform-action
+        perform_action: button.press
+        target: *id011
+        confirmation: *id012
+      hold_action:
+        action: more-info
+  - type: grid
+    column_span: 4
+    cards:
+    - type: heading
+      heading: Power by outlet
+      icon: mdi:chart-line
+    - type: history-graph
+      title: Last 24 h
+      hours_to_show: 24
+      entities:
+      - entity: sensor.office_tpi_06_outlet_1_power
+        name: Outlet 1
+      - entity: sensor.office_tpi_06_outlet_2_power
+        name: Outlet 2
+      - entity: sensor.office_tpi_06_outlet_3_power
+        name: Outlet 3
+      - entity: sensor.office_tpi_06_outlet_4_power
+        name: Outlet 4
+      - entity: sensor.office_tpi_06_outlet_5_power
+        name: Outlet 5
+      - entity: sensor.office_tpi_06_outlet_6_power
+        name: Outlet 6
+      grid_options:
+        columns: full
+    - type: statistics-graph
+      title: Last 7 days (hourly average)
+      chart_type: line
+      period: hour
+      days_to_show: 7
+      stat_types:
+      - mean
+      entities:
+      - entity: sensor.office_tpi_06_outlet_1_power
+        name: Outlet 1
+      - entity: sensor.office_tpi_06_outlet_2_power
+        name: Outlet 2
+      - entity: sensor.office_tpi_06_outlet_3_power
+        name: Outlet 3
+      - entity: sensor.office_tpi_06_outlet_4_power
+        name: Outlet 4
+      - entity: sensor.office_tpi_06_outlet_5_power
+        name: Outlet 5
+      - entity: sensor.office_tpi_06_outlet_6_power
+        name: Outlet 6
+      grid_options:
+        columns: full
+  - type: grid
+    column_span: 2
+    cards:
+    - type: heading
+      heading: Diagnostics
+      icon: mdi:stethoscope
+    - type: history-graph
+      title: Temperature and input voltage, last 7 days
+      hours_to_show: 168
+      entities:
+      - entity: sensor.office_tpi_06_temperature
+        name: Temperature
+      - entity: sensor.office_tpi_06_input_voltage
+        name: Input voltage
+      grid_options:
+        columns: full

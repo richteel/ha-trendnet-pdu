@@ -74,6 +74,39 @@ Options: **Poll interval** (default 15 s).
 The device is named after the PDU's *System Name* when you add it. Renaming
 the PDU later does not rename the device in Home Assistant.
 
+## Example dashboard
+
+[`examples/tpi-06-dashboard.yaml`](examples/tpi-06-dashboard.yaml) is a
+ready-made dashboard. It uses only built-in cards (Sections view):
+
+- Badges for total power, current, input voltage, frequency and temperature.
+- A load gauge (0–1440 W), headroom, total current and a 24-hour total power graph.
+- One section per outlet. Each has the PDU's outlet name as a heading badge,
+  the on/off tile, power draw with a trend line, voltage, current, and a
+  power-cycle button.
+- 24-hour and 7-day power graphs for all outlets, and a 7-day temperature and
+  input-voltage graph.
+
+![Overview and outlets](docs/images/dashboard-outlets.png)
+![Power by outlet](docs/images/dashboard-power-by-outlet.png)
+![Diagnostics](docs/images/dashboard-diagnostics.png)
+
+To use it, create a new dashboard from scratch, open the **Raw configuration
+editor**, and paste the file in. Before you save:
+
+- **Entity ID prefix.** The file uses `office_tpi_06`, because that PDU is in
+  an area called Office. Home Assistant puts the area in entity IDs. Find and
+  replace `office_tpi_06` with your own prefix, for example `tpi_06`.
+- **Locked and confirmed outlets.** Outlet 1 is read-only: its tile does
+  nothing and it has no power-cycle button, because in this setup it feeds the
+  machine running Home Assistant. Outlets 2 and 5 ask for confirmation before
+  switching. Every power-cycle button asks for confirmation. Adjust these to
+  match what is plugged into your outlets.
+
+A dashboard lock does not stop automations or voice assistants from using a
+switch. To protect an outlet that feeds Home Assistant itself, also disable its
+power-cycle button entity and keep the switch out of voice assistants.
+
 ## Energy dashboard
 
 The PDU reports instantaneous power, not accumulated energy. To track kWh,
