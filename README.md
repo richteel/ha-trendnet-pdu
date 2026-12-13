@@ -11,7 +11,8 @@ TRENDnet Hive cloud subscription and no internet access.
 
 > **Unofficial.** TRENDnet does not publish this API. The integration uses the
 > same calls as the PDU's own web interface. A firmware update could change
-> them. Tested on firmware **1.1.0.27**.
+> them. Tested on firmware **1.1.0.27**. This project is not affiliated with
+> or endorsed by TRENDnet, Inc.
 
 ## What you get
 
@@ -168,3 +169,9 @@ pytest tests_ha
 ## License
 
 MIT
+
+## Trademarks
+
+TRENDnet is a trademark of TRENDnet, Inc. It is used here only to identify the
+hardware this integration works with. This project is not affiliated with,
+sponsored by, or endorsed by TRENDnet, Inc.
